@@ -326,6 +326,11 @@ function App() {
           )}
         </div>
       </div>
+      <Toaster 
+        position="top-right"
+        richColors
+        closeButton
+      />
     </div>
   );
 }
