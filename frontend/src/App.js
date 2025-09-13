@@ -6,7 +6,7 @@ import { Input } from './components/ui/input';
 import { Badge } from './components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './components/ui/dialog';
-import { toast } from 'sonner';
+import { toast, Toaster } from 'sonner';
 import { Loader2, Download, Trash2, Sparkles, Edit3, Image as ImageIcon, Gallery } from 'lucide-react';
 import axios from 'axios';
 import './App.css';
