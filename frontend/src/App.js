@@ -166,33 +166,83 @@ function App() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                    Optional: Upload a reference image (for image-to-image generation)
+                  </label>
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 mb-3"
+                  />
+                  {uploadedImage && (
+                    <div className="mt-4 relative">
+                      <img
+                        src={`data:image/png;base64,${uploadedImage}`}
+                        alt="Reference"
+                        className="max-w-xs h-auto rounded-lg shadow-md"
+                      />
+                      <Button
+                        onClick={() => setUploadedImage(null)}
+                        size="sm"
+                        variant="outline"
+                        className="absolute top-2 right-2 bg-white/80 hover:bg-white"
+                      >
+                        ✕
+                      </Button>
+                    </div>
+                  )}
+                </div>
                 <Textarea
-                  placeholder="Describe the image you want to create... (e.g., 'A majestic dragon flying over a crystal castle under the northern lights')"
+                  placeholder={uploadedImage 
+                    ? "Describe how you want to modify or enhance the uploaded image... (e.g., 'Make this image more vibrant and add magical sparkles')"
+                    : "Describe the image you want to create... (e.g., 'A majestic dragon flying over a crystal castle under the northern lights')"
+                  }
                   className="min-h-[120px] text-lg resize-none focus:ring-2 focus:ring-emerald-500 border-gray-200"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                 />
                 <Button
-                  onClick={generateImage}
-                  disabled={isGenerating || !prompt.trim()}
+                  onClick={uploadedImage ? editImage : generateImage}
+                  disabled={(uploadedImage ? isEditing : isGenerating) || !prompt.trim()}
                   className={`w-full py-6 text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 ${
-                    isGenerating || !prompt.trim() 
+                    ((uploadedImage ? isEditing : isGenerating) || !prompt.trim())
                       ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
                       : 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white'
                   }`}
                 >
-                  {isGenerating ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                      Creating Magic...
-                    </>
+                  {uploadedImage ? (
+                    isEditing ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                        Transforming Image...
+                      </>
+                    ) : (
+                      <>
+                        <Edit3 className="w-5 h-5 mr-2" />
+                        Transform Image
+                      </>
+                    )
                   ) : (
-                    <>
-                      <Sparkles className="w-5 h-5 mr-2" />
-                      Generate Image
-                    </>
+                    isGenerating ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                        Creating Magic...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-5 h-5 mr-2" />
+                        Generate Image
+                      </>
+                    )
                   )}
                 </Button>
+                {uploadedImage && (
+                  <p className="text-sm text-emerald-600 text-center">
+                    🎨 Image-to-image mode: Your uploaded image will be used as a reference for generation
+                  </p>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
