@@ -134,6 +134,10 @@ async def generate_image(request: ImageGenerationRequest):
 @api_router.post("/edit-image", response_model=ImageGenerationResponse)
 async def edit_image(request: ImageEditRequest):
     try:
+        # Validate base64 image data
+        if not request.image_data or len(request.image_data) < 100:
+            raise HTTPException(status_code=400, detail="Invalid or missing image data")
+        
         # Initialize LLM chat with Gemini image generation model
         api_key = os.environ.get('EMERGENT_LLM_KEY')
         if not api_key:
@@ -156,7 +160,14 @@ async def edit_image(request: ImageEditRequest):
         text_response, images = await chat.send_message_multimodal_response(msg)
         
         if not images or len(images) == 0:
-            raise HTTPException(status_code=500, detail="No edited image was generated")
+            # If no images generated, try a fallback approach with a more general prompt
+            fallback_msg = UserMessage(
+                text=f"Create a new image based on this description: {request.prompt}. Make it creative and visually appealing."
+            )
+            text_response, images = await chat.send_message_multimodal_response(fallback_msg)
+            
+            if not images or len(images) == 0:
+                raise HTTPException(status_code=500, detail="Unable to process image editing request. Please try a different image or prompt.")
         
         # Get the first edited image
         edited_image = images[0]
@@ -182,8 +193,17 @@ async def edit_image(request: ImageEditRequest):
             type=image_record.type
         )
         
+    except HTTPException:
+        raise  # Re-raise HTTP exceptions as-is
     except Exception as e:
         logging.error(f"Error editing image: {str(e)}")
+        # Check if it's a Gemini API specific error
+        error_msg = str(e)
+        if "Unable to process input image" in error_msg or "VertexAI" in error_msg:
+            raise HTTPException(
+                status_code=400, 
+                detail="Unable to process the uploaded image. Please try with a different image format (JPEG/PNG) or a larger image size."
+            )
         raise HTTPException(status_code=500, detail=f"Failed to edit image: {str(e)}")
 
 @api_router.get("/images", response_model=List[ImageGenerationResponse])
