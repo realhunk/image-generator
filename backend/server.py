@@ -212,6 +212,8 @@ async def delete_image(image_id: str):
         if result.deleted_count == 0:
             raise HTTPException(status_code=404, detail="Image not found")
         return {"message": "Image deleted successfully"}
+    except HTTPException:
+        raise  # Re-raise HTTP exceptions as-is
     except Exception as e:
         logging.error(f"Error deleting image: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to delete image")
